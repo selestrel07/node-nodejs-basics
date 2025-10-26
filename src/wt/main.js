@@ -10,8 +10,19 @@ const createWorker = (n) => {
       workerData: n + 10
     });
 
-    worker.on('message', (message) => res({status: 'resolved', data: message}));
-    worker.on('error', () => res({status: 'error', data: null}));
+    const cleanUpWorker = () => {
+      worker.removeAllListeners();
+      worker.terminate();
+    }
+
+    worker.on('message', (message) => {
+      res({status: 'resolved', data: message});
+      cleanUpWorker();
+    });
+    worker.on('error', () => {
+      res({status: 'error', data: null});
+      cleanUpWorker();
+    });
     worker.on('exit', (code) => {
       if (code !== 0) {
         res({status: 'error', data: null});
