@@ -1,7 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 
-const folderPath = path.join(import.meta.dirname, 'files1');
+const folderPath = path.join(import.meta.dirname, 'files');
 const newFolderPath = path.join(import.meta.dirname, 'files_copy');
 
 const isFile = async (fileName) => (await fs.lstat(fileName)).isFile();
