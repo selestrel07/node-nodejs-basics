@@ -1,5 +1,32 @@
+import os from 'os';
+import path from 'path';
+import { Worker } from 'worker_threads';
+
+const workerFilePath = path.join(import.meta.dirname, 'worker.js');
+
+const createWorker = (n) => {
+  return new Promise((res) => {
+    const worker = new Worker(workerFilePath, {
+      workerData: n + 10
+    });
+
+    worker.on('message', (message) => res({status: 'resolved', data: message}));
+    worker.on('error', () => res({status: 'error', data: null}));
+    worker.on('exit', (code) => {
+      if (code !== 0) {
+        res({status: 'error', data: null});
+      }
+    });
+  });
+}
+
 const performCalculations = async () => {
-  // Write your code here
+  const coresCount = os.cpus().length;
+  const promises = [];
+  for (let i = 0; i < coresCount; i++) {
+    promises.push(createWorker(i));
+  }
+  console.log(await Promise.all(promises));
 };
 
 await performCalculations();
